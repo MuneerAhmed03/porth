@@ -87,3 +87,34 @@ in .porth/config.json and supply PORTH_STORE_PASSWORD and optionally
 PORTH_KEY_PASSWORD via your secret manager. Keep custom files outside version
 control. To restore a managed key without the password file, supply the saved
 password as PORTH_STORE_PASSWORD.
+
+### App identity
+
+Add optional settings to .porth/config.json alongside packageName and versionCode.
+
+```json
+{
+  "packageName": "org.example.kitchen",
+  "appName": "My Kitchen",
+  "icon": "assets/icon.png",
+  "splash": { "image": "assets/mark.png", "backgroundColor": "#194134" },
+  "orientation": "portrait",
+  "permissions": ["CAMERA"],
+  "deepLinks": ["kitchen://", "https://kitchen.example.org"]
+}
+```
+
+Paths start at the app root. Use a square PNG icon and PNG splash art up to
+4096 pixels per side. Orientation accepts auto, portrait or landscape. Ask for
+declared runtime permissions with Permissions.request from porth-core. This
+does not automatically grant web APIs camera or microphone access.
+
+A link such as kitchen://history?year=2026 opens the packaged app at
+#/history?year=2026 on cold and warm launches. HTTPS origins require an
+Android Digital Asset Links association on the domain. Only use link data
+as untrusted routing input.
+
+Run `porth version` to inspect the current app version. Append major, minor
+or patch to update a numeric x.y.z in package.json and package-lock.json.
+The next Android version code still increments only after a successful
+production build.

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { versionCommand } from './commands/version.js';
 import { Command } from 'commander';
 import { buildCommand } from './commands/build.js';
 import { devCommand } from './commands/dev.js';
@@ -12,6 +13,11 @@ program
   .name('porth')
   .description('Turn your web app into an Android app')
   .version('0.1.0');
+
+program
+  .command('version [part]')
+  .description('Show app version or bump major, minor or patch')
+  .action(versionCommand);
 
 program
   .command('build')
@@ -51,4 +57,7 @@ drizzle
   .option('--check', 'Fail if the generated migrations module is stale')
   .action(drizzleBundleCommand);
 
-program.parse();
+program.parseAsync().catch(error => {
+  console.error(error.message);
+  process.exitCode = 1;
+});
