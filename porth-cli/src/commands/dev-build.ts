@@ -1,3 +1,4 @@
+import { resolveSigning } from '../utils/keystore.js';
 import path from 'node:path';
 import chalk from 'chalk';
 import fs from 'fs-extra';
@@ -11,7 +12,6 @@ import {
   ensureDockerReady,
   prepareBuilderInput,
   pullBuilderImage,
-  resolveKeystorePath,
   runBuilderContainer,
   type ProjectPackageJson,
 } from './build.js';
@@ -56,7 +56,6 @@ export async function devBuildCommand(options: CliOptions): Promise<void> {
     }
 
     const webDistDir = await prepareDevWebDist(cwd);
-    const keystorePath = await resolveKeystorePath(cwd, config);
     const io = await prepareBuilderInput({
       cwd,
       webDistDir,
@@ -66,7 +65,7 @@ export async function devBuildCommand(options: CliOptions): Promise<void> {
       versionName: versionInfo.versionName,
       webViewDebug: options.webviewDebug !== false,
       devUrl,
-      keystorePath,
+      signing: await resolveSigning(cwd, config),
     });
 
     if (options.pull !== false) {

@@ -72,3 +72,18 @@ will install over the previous version.
 
 - Core package: <https://github.com/MuneerAhmed03/porth-core>
 - Monorepo: <https://github.com/MuneerAhmed03/porth>
+
+### Signing
+
+Build the CLI from a checkout with submodules initialized. It packages the
+matching shell and uses the builder image for its SDK. Only use trusted
+images. The signer receives credentials on stdin.
+
+Back up both .porth/keystore/release.p12 and the corresponding private file
+under ~/.porth/signing/ separately. The CLI prints the path at creation.
+Existing default passwordless keys are re-encrypted in place on first use.
+To use your own JKS or PKCS12 file, configure keystorePath and keystoreAlias
+in .porth/config.json and supply PORTH_STORE_PASSWORD and optionally
+PORTH_KEY_PASSWORD via your secret manager. Keep custom files outside version
+control. To restore a managed key without the password file, supply the saved
+password as PORTH_STORE_PASSWORD.

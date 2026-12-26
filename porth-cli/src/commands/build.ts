@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import chalk from 'chalk';
 import { execa } from 'execa';
@@ -10,8 +11,8 @@ import {
   DEFAULT_BUILDER_IMAGE,
 } from '../utils/builderConfig.js';
 import { bundleDrizzleMigrations } from '../utils/drizzleMigrations.js';
-import { ensureKeystore, getDefaultKeystoreSigningConfig } from '../utils/keystore.js';
-import { loadOrCreateConfig, saveConfig, type PorthConfig } from '../utils/porthConfig.js';
+import { resolveSigning, type Signing } from '../utils/keystore.js';
+import { loadOrCreateConfig, saveConfig } from '../utils/porthConfig.js';
 import { getVersionInfo } from '../utils/versioning.js';
 
 interface CliOptions {
@@ -40,18 +41,16 @@ interface BuilderMetadata {
   keystore: {
     path: string;
     alias: string;
-    storePassword: string;
-    keyPassword: string;
   };
 }
 
 export interface BuilderIO {
   inputDir: string;
   outputDir: string;
+  signing: Signing;
 }
 
 const CONTAINER_BUILD_DIR = path.join('.porth', 'container-build');
-const DEFAULT_KEYSTORE_RELATIVE_PATH = path.join('.porth', 'keystore', 'release.p12').replaceAll('\\', '/');
 
 export async function buildCommand(options: CliOptions): Promise<void> {
   const cwd = process.cwd();
@@ -88,7 +87,6 @@ export async function buildCommand(options: CliOptions): Promise<void> {
     await fs.remove(path.join(webDistDir, 'app-dev.apk'));
 
     const versionInfo = getVersionInfo(packageJson, config);
-    const keystorePath = await resolveKeystorePath(cwd, config);
     const io = await prepareBuilderInput({
       cwd,
       webDistDir,
@@ -97,7 +95,7 @@ export async function buildCommand(options: CliOptions): Promise<void> {
       versionCode: versionInfo.versionCode,
       versionName: versionInfo.versionName,
       webViewDebug: options.webviewDebug === true,
-      keystorePath,
+      signing: await resolveSigning(cwd, config),
     });
 
     if (options.pull !== false) {
@@ -182,6 +180,7 @@ export async function runBuilderContainer(image: string, io: BuilderIO): Promise
   const dockerArgs = [
     'run',
     '--rm',
+    '--interactive',
     '--platform',
     'linux/amd64',
     '--volume',
@@ -190,10 +189,12 @@ export async function runBuilderContainer(image: string, io: BuilderIO): Promise
     `${io.outputDir}:${BUILDER_OUTPUT_CONTAINER_DIR}`,
   ];
 
-  dockerArgs.push(image);
+  const template = fileURLToPath(new URL('../shell', import.meta.url));
+  dockerArgs.push('--volume', template + ':/opt/porth/porth-shell:ro', image,
+    'bash', '/opt/porth/porth-shell/builder/build-apk.sh');
 
   try {
-    await execa('docker', dockerArgs, { stdio: 'pipe' });
+    await execa('docker', dockerArgs, { input: JSON.stringify(io.signing) + '\n' });
   } catch (error) {
     if (isExecaError(error)) {
       if (error.stdout) {
@@ -216,26 +217,19 @@ export async function prepareBuilderInput(params: {
   versionName: string;
   webViewDebug: boolean;
   devUrl?: string;
-  keystorePath: string;
+  signing: Signing;
 }): Promise<BuilderIO> {
   const rootDir = path.join(params.cwd, CONTAINER_BUILD_DIR);
   const inputDir = path.join(rootDir, 'input');
   const outputDir = path.join(rootDir, 'output');
   const inputDistDir = path.join(inputDir, 'dist');
-  const inputKeystoreDir = path.join(inputDir, 'keystore');
 
   await fs.remove(rootDir);
   await fs.ensureDir(inputDistDir);
-  await fs.ensureDir(inputKeystoreDir);
   await fs.ensureDir(outputDir);
 
   await fs.copy(params.webDistDir, inputDistDir);
 
-  const copiedKeystoreName = path.basename(params.keystorePath);
-  const copiedKeystorePath = path.join(inputKeystoreDir, copiedKeystoreName);
-  await fs.copyFile(params.keystorePath, copiedKeystorePath);
-
-  const signing = getDefaultKeystoreSigningConfig();
   const metadata: BuilderMetadata = {
     packageName: params.packageName,
     appLabel: params.appLabel,
@@ -244,10 +238,8 @@ export async function prepareBuilderInput(params: {
     webViewDebug: params.webViewDebug,
     devUrl: params.devUrl,
     keystore: {
-      path: path.posix.join('keystore', copiedKeystoreName),
-      alias: signing.alias,
-      storePassword: signing.storePassword,
-      keyPassword: signing.keyPassword,
+      path: params.signing.filename,
+      alias: params.signing.alias,
     },
   };
 
@@ -258,36 +250,21 @@ export async function prepareBuilderInput(params: {
     await fs.chmod(outputDir, 0o777).catch(() => undefined);
   }
 
-  return { inputDir, outputDir };
-}
-
-export async function resolveKeystorePath(cwd: string, config: PorthConfig): Promise<string> {
-  const configuredPath = path.resolve(cwd, config.keystorePath);
-  if (await fs.pathExists(configuredPath)) {
-    return configuredPath;
-  }
-
-  const normalizedConfigPath = config.keystorePath.replaceAll('\\', '/');
-  if (normalizedConfigPath !== DEFAULT_KEYSTORE_RELATIVE_PATH) {
-    throw new Error(`Configured keystore not found: ${config.keystorePath}`);
-  }
-
-  await ensureKeystore(path.join(cwd, '.porth'));
-  if (!(await fs.pathExists(configuredPath))) {
-    throw new Error(`Keystore could not be created at ${config.keystorePath}`);
-  }
-  return configuredPath;
+  return { inputDir, outputDir, signing: params.signing };
 }
 
 async function runWebBuild(cwd: string, packageJson: ProjectPackageJson): Promise<void> {
+  const env = { ...process.env };
+  delete env.PORTH_STORE_PASSWORD;
+  delete env.PORTH_KEY_PASSWORD;
   try {
     if (packageJson.scripts?.build) {
-      await execa('npm', ['run', 'build'], { cwd, stdio: 'pipe' });
+      await execa('npm', ['run', 'build'], { cwd, env, extendEnv: false, stdio: 'pipe' });
       return;
     }
 
     const vitePath = path.join(cwd, 'node_modules', '.bin', 'vite');
-    await execa(vitePath, ['build'], { cwd, stdio: 'pipe' });
+    await execa(vitePath, ['build'], { cwd, env, extendEnv: false, stdio: 'pipe' });
   } catch (error) {
     if (isExecaError(error)) {
       if (error.stdout) {

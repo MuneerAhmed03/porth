@@ -1,0 +1,50 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { resolveSigning } from '../dist/utils/keystore.js';
+import { prepareBuilderInput } from '../dist/commands/build.js';
+
+test('signing material is private, reusable and absent from staging', async t => {
+  const cwd = await fs.mkdtemp(path.join(os.tmpdir(), 'porth-'));
+  const home = process.env.HOME;
+  process.env.HOME = cwd;
+  t.after(async () => { process.env.HOME = home; await fs.rm(cwd, { recursive: true }); });
+  const config = { keystorePath: '.porth/keystore/release.p12' };
+  const signing = await resolveSigning(cwd, config);
+  assert.deepEqual(await resolveSigning(cwd, config), signing);
+  assert.ok(signing.storePassword.length >= 32);
+  assert.equal((await fs.stat(path.join(cwd, config.keystorePath))).mode & 0o777, 0o600);
+  const webDistDir = path.join(cwd, 'dist');
+  await fs.mkdir(webDistDir);
+  const { inputDir } = await prepareBuilderInput({ cwd, webDistDir, signing });
+  assert.deepEqual((await fs.readdir(inputDir)).sort(), ['dist', 'porth-build.json']);
+  const metadata = await fs.readFile(path.join(inputDir, 'porth-build.json'), 'utf8');
+  assert.ok(!metadata.includes(signing.storePassword) && !metadata.includes(signing.data));
+});
+
+test('upgrading a passwordless Porth key preserves its certificate and private key', async t => {
+  const { default: forge } = await import('node-forge');
+  const cwd = await fs.mkdtemp(path.join(os.tmpdir(), 'porth-upgrade-'));
+  const home = process.env.HOME;
+  process.env.HOME = cwd;
+  t.after(async () => { process.env.HOME = home; await fs.rm(cwd, { recursive: true }); });
+  const { privateKey, publicKey } = forge.pki.rsa.generateKeyPair(2048);
+  const certificate = forge.pki.createCertificate();
+  certificate.publicKey = publicKey;
+  certificate.serialNumber = '01';
+  certificate.setSubject([{name:'commonName',value:'Existing app'}]);
+  certificate.setIssuer(certificate.subject.attributes);
+  certificate.sign(privateKey, forge.md.sha256.create());
+  const legacy = forge.pkcs12.toPkcs12Asn1(privateKey, [certificate], '', {friendlyName:'porth'});
+  const keystorePath = '.porth/keystore/release.p12';
+  await fs.mkdir(path.dirname(path.join(cwd, keystorePath)), { recursive:true });
+  await fs.writeFile(path.join(cwd, keystorePath), forge.asn1.toDer(legacy).getBytes(), 'binary');
+  const signing = await resolveSigning(cwd, { keystorePath });
+  const asn = forge.asn1.fromDer(Buffer.from(signing.data, 'base64').toString('binary'));
+  const upgraded = forge.pkcs12.pkcs12FromAsn1(asn, signing.storePassword);
+  const bag = type => upgraded.getBags({bagType:type})[type][0];
+  assert.equal(forge.pki.certificateToPem(bag(forge.pki.oids.certBag).cert), forge.pki.certificateToPem(certificate));
+  assert.equal(bag(forge.pki.oids.pkcs8ShroudedKeyBag).key.n.toString(), privateKey.n.toString());
+});
