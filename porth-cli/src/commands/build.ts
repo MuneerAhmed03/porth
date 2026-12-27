@@ -1,3 +1,4 @@
+import { stageIdentity, type Identity } from '../utils/identity.js';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import chalk from 'chalk';
@@ -32,6 +33,7 @@ export interface ProjectPackageJson {
 }
 
 interface BuilderMetadata {
+  identity: Awaited<ReturnType<typeof stageIdentity>>;
   packageName: string;
   appLabel: string;
   versionCode: number;
@@ -91,7 +93,8 @@ export async function buildCommand(options: CliOptions): Promise<void> {
       cwd,
       webDistDir,
       packageName: config.packageName,
-      appLabel: packageJson.name ?? 'porth-app',
+      identity: config,
+      appLabel: config.appName ?? packageJson.name ?? 'porth-app',
       versionCode: versionInfo.versionCode,
       versionName: versionInfo.versionName,
       webViewDebug: options.webviewDebug === true,
@@ -209,6 +212,7 @@ export async function runBuilderContainer(image: string, io: BuilderIO): Promise
 }
 
 export async function prepareBuilderInput(params: {
+  identity?: Identity;
   cwd: string;
   webDistDir: string;
   packageName: string;
@@ -231,6 +235,7 @@ export async function prepareBuilderInput(params: {
   await fs.copy(params.webDistDir, inputDistDir);
 
   const metadata: BuilderMetadata = {
+    identity: await stageIdentity(params.cwd, inputDir, params.identity ?? {}),
     packageName: params.packageName,
     appLabel: params.appLabel,
     versionCode: params.versionCode,

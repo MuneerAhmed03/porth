@@ -1,8 +1,9 @@
+import { validateIdentity, type Identity } from './identity.js';
 import fs from 'fs-extra';
 import path from 'node:path';
 import { derivePackageName, validatePackageName } from './packageName.js';
 
-export interface PorthConfig {
+export interface PorthConfig extends Identity {
   packageName: string;
   versionCode: number;
   keystorePath: string;
@@ -26,6 +27,9 @@ export async function loadOrCreateConfig(cwd: string): Promise<PorthConfig> {
   if (await fs.pathExists(configPath)) {
     const config = (await fs.readJSON(configPath)) as PorthConfig;
     validatePackageName(config.packageName);
+    validateIdentity(config);
+    config.keystorePath ??= KEYSTORE_RELATIVE_PATH;
+    config.versionCode ??= 1;
     await ensureKeystoreInGitignore(cwd);
     return config;
   }
