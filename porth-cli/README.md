@@ -2,37 +2,33 @@
 
 Build and run Vite apps as sideloadable Android APKs.
 
-> **Status: pre-alpha.** The Docker builder image is not published yet.
+The `porth` package includes this CLI. Start Docker and run these commands from a Vite project.
 
 ```bash
-npm install -g porth-cli
-porth --help
+npm install porth
+npx porth build
 ```
 
-Or run it without a global install:
-
-```bash
-npx porth-cli --help
-```
+For CLI-only automation, `npx porth-cli --help` remains available.
 
 ## Commands
 
 ```bash
-porth dev          # start Vite on 0.0.0.0:5173 for phone live reload
-porth dev-build    # build dist/app-dev.apk that loads your dev server
-porth build        # build a signed dist/app.apk
-porth drizzle bundle
-porth doctor       # diagnose your environment when a build fails
+npx porth dev          # start Vite on 0.0.0.0:5173 for phone live reload
+npx porth dev-build    # build dist/app-dev.apk that loads your dev server
+npx porth build        # build a signed dist/app.apk
+npx porth drizzle bundle
+npx porth doctor       # diagnose your environment when a build fails
 ```
 
 ## Requirements
 
 - Node.js 18+
 - Docker for `build` and `dev-build`
-- A locally built or published Porth builder image
+- The default public image is pulled automatically. To override it, use the following flag.
 
 ```bash
-porth build --builder-image ghcr.io/YOUR_ACCOUNT/porth-builder:0.2.0
+npx porth build --builder-image ghcr.io/muneerahmed03/porth-builder:0.2.0
 ```
 
 ### Gradle progress and disk use
@@ -85,7 +81,7 @@ colima start --arch x86_64 --vz-rosetta
 ### Troubleshooting
 
 ```bash
-porth doctor
+npx porth doctor
 ```
 
 checks Node, Docker, and amd64-container support, and prints the exact fix for each failure.
@@ -112,7 +108,7 @@ will install over the previous version.
 
 ### Signing
 
-Build the CLI from a checkout with submodules initialized. It packages the
+Contributors building from source must initialize the submodules first. It packages the
 matching shell and uses the builder image for its SDK. Only use trusted
 images. The signer receives credentials on stdin.
 
@@ -143,7 +139,7 @@ Add optional settings to .porth/config.json alongside packageName and versionCod
 
 Paths start at the app root. Use a square PNG icon and PNG splash art up to
 4096 pixels per side. Orientation accepts auto, portrait or landscape. Ask for
-declared runtime permissions with Permissions.request from porth-core. This
+declared runtime permissions with Permissions.request from `porth`. This
 does not automatically grant web APIs camera or microphone access.
 
 Both `kitchen://history?year=2026` and `https://kitchen.example.org/history?year=2026`

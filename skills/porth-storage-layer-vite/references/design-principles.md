@@ -3,7 +3,7 @@
 ## 1. Split by responsibility
 
 - Use `Storage` for small key-value data (settings, flags, lightweight cache metadata).
-- Use `DB`/Drizzle for relational entities (notes, tasks, records, sync queues).
+- Prefer Drizzle for relational entities (notes, tasks, records, sync queues).
 - Do not mix both for the same domain object unless there is a clear boundary.
 
 ## 2. Keep a data boundary
@@ -14,9 +14,8 @@
 
 ## 3. Bootstrap once, early
 
-- Provide a single `bootstrapDataLayer()` call.
-- Guard with a module-level promise so repeated calls are safe.
-- Run bootstrap before first read/write in app startup.
+- Share one `createPorthDrizzle` client. Its first awaited query handles migration readiness.
+- For legacy raw SQL, share one bootstrap promise and reset it on failure before retrying.
 
 ## 4. Prefer explicit schemas and migrations
 

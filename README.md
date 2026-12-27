@@ -2,7 +2,14 @@
 
 Turn a Vite web app into a sideloadable Android app, with durable local data.
 
-> **Status: pre-alpha.** APIs, package names, and the APK build flow are still changing.
+From a Vite project with Docker running, install the runtime and CLI together.
+
+```bash
+npm install porth
+npx porth build
+```
+
+The signed APK is written to `dist/app.apk`. Back up your signing key and password separately before shipping updates. The CLI uses the [public builder image](https://github.com/users/MuneerAhmed03/packages/container/package/porth-builder).
 
 ## Android first
 
@@ -14,16 +21,28 @@ Android uses native SQLite offline. In a browser, the first database operation l
 
 | Package | Purpose |
 | --- | --- |
-| [`porth-core`](https://github.com/MuneerAhmed03/porth-core) | Local storage and SQLite for browser and Android, including optional Drizzle support |
-| [`porth-cli`](https://www.npmjs.com/package/porth-cli) | `porth build`, `porth dev`, `porth dev-build`, and `porth drizzle bundle` |
+| [`porth`](https://www.npmjs.com/package/porth) | Local storage and SQLite for browser and Android, including optional Drizzle support |
+| [`porth-cli`](https://www.npmjs.com/package/porth-cli) | Included CLI for `porth build`, `porth dev`, `porth dev-build`, and `porth drizzle bundle` |
 | [`porth-shell`](https://github.com/MuneerAhmed03/porth-shell) | Android WebView shell, JavaScript bridge, and Docker APK builder |
 
-```bash
-npm install porth-core
-npm install -g porth-cli   # or: npx porth-cli <command>
+## Using the runtime
+
+```ts
+import { Storage, DB } from 'porth'
 ```
 
-Both npm names are reserved at `0.0.1`; the first real release will be `0.1.0`.
+Prefer Drizzle for relational app data. Add `drizzle-orm@0.45` and
+`drizzle-kit@0.31` (development only for the kit). Configure SQLite and
+generate migrations with `npx drizzle-kit generate`, then run
+`npx porth drizzle bundle`. Import `createPorthDrizzle` from `porth/drizzle`.
+The [Vite skill](skills/porth-storage-layer-vite/SKILL.md) includes a complete example.
+
+## Migrating from porth-core
+
+Install `porth`, remove the old direct `porth-core` and `porth-cli`
+dependencies, and replace `porth-core` and `porth-core/drizzle` in imports
+with `porth` and `porth/drizzle`. Regenerate the migration bundle once.
+Keep the original SQL, journal, Android package name and signing credentials.
 
 ## Repository layout
 
@@ -38,17 +57,17 @@ git submodule update --init --recursive
 ```text
 porth/
   porth-cli/    # CLI package
-  porth-core/   # core package (submodule)
+  porth-core/   # publishes porth (submodule)
   porth-shell/  # Android shell and builder (submodule)
-  skills/       # agent guidance for building storage layers
+  skills/       # Vite-to-APK workflow with Drizzle
 ```
 
 ## What it does
 
-- `porth dev` starts Vite on `0.0.0.0:5173` for live reload on a phone.
-- `porth dev-build` builds a development APK that loads from your local dev server.
-- `porth build` builds a signed production APK inside a Dockerized Android builder.
-- `porth drizzle bundle` converts Drizzle Kit migrations into a runtime module for the browser and Android.
+- `npx porth dev` starts Vite on `0.0.0.0:5173` for live reload on a phone.
+- `npx porth dev-build` builds a development APK that loads from your local dev server.
+- `npx porth build` builds a signed production APK inside a Dockerized Android builder.
+- `npx porth drizzle bundle` converts Drizzle Kit migrations into a runtime module for the browser and Android.
 
 ## Runtime
 
@@ -59,6 +78,5 @@ links open in the system browser.
 
 ## Current limitations
 
-- The default Docker builder image is not published yet. Until it is, pass `--builder-image` with a locally built image.
 - Browser SQLite needs access to cdn.jsdelivr.net on first use. If loading fails, restore connectivity and retry.
-- No stable release, license, or published npm package yet.
+- The API is pre-1.0 and may change.

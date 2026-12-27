@@ -1,12 +1,10 @@
-# Raw SQL setup (`porth-core` + `DB`)
+# Raw SQL setup (`porth` + `DB`)
 
-Use this path for simple apps or when you want full SQL control.
+Prefer Drizzle even for small apps. Use this reference for existing raw SQL integrations or an explicit raw SQL request.
 
 ## Install
 
-```bash
-npm install porth-core
-```
+Use the [consumer setup](../SKILL.md#1-prepare-the-consumer). Omit Drizzle dependencies for a raw-only project.
 
 ## Recommended file layout
 
@@ -22,7 +20,7 @@ src/data/
 
 ```ts
 // src/data/bootstrap.ts
-import { DB } from 'porth-core'
+import { DB } from 'porth'
 
 let bootstrapPromise: Promise<void> | null = null
 
@@ -51,7 +49,7 @@ export function bootstrapDataLayer(): Promise<void> {
 
 ```ts
 // src/data/repositories/noteRepository.ts
-import { DB } from 'porth-core'
+import { DB } from 'porth'
 import { bootstrapDataLayer } from '../bootstrap'
 
 export interface Note {
@@ -98,7 +96,7 @@ export async function createNote(input: { title: string; body: string }): Promis
 
 ```ts
 // src/data/storage/preferences.ts
-import { Storage } from 'porth-core'
+import { Storage } from 'porth'
 
 const THEME_KEY = 'app:preferences:theme'
 
