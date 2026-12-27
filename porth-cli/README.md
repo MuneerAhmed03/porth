@@ -109,10 +109,12 @@ Paths start at the app root. Use a square PNG icon and PNG splash art up to
 declared runtime permissions with Permissions.request from porth-core. This
 does not automatically grant web APIs camera or microphone access.
 
-A link such as kitchen://history?year=2026 opens the packaged app at
-#/history?year=2026 on cold and warm launches. HTTPS origins require an
-Android Digital Asset Links association on the domain. Only use link data
-as untrusted routing input.
+Both `kitchen://history?year=2026` and `https://kitchen.example.org/history?year=2026`
+open `#/history?year=2026` on cold and warm launches. Android matches the
+declared intent filters first. HTTPS App Links require a Digital Asset Links
+association on the domain. Porth checks delivered URLs again and routes only
+within the app. An unrecognized link opens the home screen on cold launch
+and leaves an already running screen untouched. Treat link data as untrusted.
 
 Run `porth version` to inspect the current app version. Append major, minor
 or patch to update a numeric x.y.z in package.json and package-lock.json.
