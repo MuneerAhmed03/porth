@@ -1,4 +1,4 @@
-# Drizzle setup (`porth/drizzle`)
+# Drizzle setup (`porth-core/drizzle`)
 
 Use Drizzle by default for every new relational store, including small apps.
 
@@ -36,7 +36,7 @@ export const schema = { notes }
 
 ```ts
 // src/data/db/client.ts
-import { createPorthDrizzle } from 'porth/drizzle'
+import { createPorthDrizzle } from 'porth-core/drizzle'
 import migrations from './migrations.generated'
 import { schema } from './schema'
 
@@ -55,7 +55,7 @@ Generate Drizzle migrations first, then bundle them for Porth's browser/Android 
 
 The bundler writes `src/data/db/migrations.generated.ts` by default. It uses `.porth/drizzle-bundle-state.json` to skip parsing and writing when Drizzle inputs have not changed.
 
-`porth/drizzle` accepts migration objects shaped like:
+`porth-core/drizzle` accepts migration objects shaped like:
 - `sql: string[]`
 - `folderMillis: number`
 - `hash: string`
