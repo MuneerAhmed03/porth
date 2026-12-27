@@ -12,8 +12,8 @@
     "porth-cli"
   ],
   "scripts": {
-    "build": "npm run build --workspace=porth-core",
-    "dev": "npm run dev --workspace=porth-core",
-    "test": "npm run test --workspace=porth-core"
+    "build": "npm run build --workspace=./porth-core",
+    "dev": "npm run dev --workspace=./porth-core",
+    "test": "npm run test --workspace=./porth-core"
   }
 }

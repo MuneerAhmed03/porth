@@ -1,18 +1,15 @@
-# Drizzle setup (`porth-core/drizzle`)
+# Drizzle setup (`porth/drizzle`)
 
-Use this path for larger schemas and stronger type safety.
+Use Drizzle by default for every new relational store, including small apps.
 
 ## Install
 
-```bash
-npm install porth-core drizzle-orm drizzle-kit
-```
+Follow the [consumer setup](../SKILL.md#1-prepare-the-consumer) for package versions, local yalc installation and Drizzle configuration.
 
 ## Recommended file layout
 
 ```text
 src/data/
-  bootstrap.ts
   db/schema.ts
   db/client.ts
   db/migrations.generated.ts
@@ -39,7 +36,7 @@ export const schema = { notes }
 
 ```ts
 // src/data/db/client.ts
-import { createPorthDrizzle } from 'porth-core/drizzle'
+import { createPorthDrizzle } from 'porth/drizzle'
 import migrations from './migrations.generated'
 import { schema } from './schema'
 
@@ -51,13 +48,14 @@ export const db = createPorthDrizzle({ schema, migrations })
 Generate Drizzle migrations first, then bundle them for Porth's browser/Android runtime:
 
 ```bash
-npx drizzle-kit generate
-npx porth-cli drizzle bundle
+./node_modules/.bin/drizzle-kit generate
+./node_modules/.bin/porth drizzle bundle
+./node_modules/.bin/porth drizzle bundle --check
 ```
 
 The bundler writes `src/data/db/migrations.generated.ts` by default. It uses `.porth/drizzle-bundle-state.json` to skip parsing and writing when Drizzle inputs have not changed.
 
-`porth-core/drizzle` accepts migration objects shaped like:
+`porth/drizzle` accepts migration objects shaped like:
 - `sql: string[]`
 - `folderMillis: number`
 - `hash: string`
