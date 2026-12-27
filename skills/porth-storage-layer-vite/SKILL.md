@@ -24,22 +24,25 @@ moduleResolution Bundler, skipLibCheck, types ["vite/client"] and DOM libs.
 
 ### Standard setup
 
-Install `porth` once. It includes the project-local CLI, storage, SQLite and
+Install `porth-core` as `porth` using the npm alias below.
+It includes the project-local CLI, storage, SQLite and
 the optional Drizzle adapter. Add the Drizzle packages for relational data.
 Respect existing compatible versions and the project's lockfile.
 
 ```sh
-npm install porth drizzle-orm@0.45.2
+npm install porth@npm:porth-core drizzle-orm@0.45.2
 npm install -D drizzle-kit@0.31
 # For a new project without Vite and TypeScript
 npm install -D vite@6 typescript@5
 npx porth --version
 ```
 
-For existing `porth-core` projects, migrate imports to `porth` and
-`porth/drizzle`, remove old direct dependencies on `porth-core` and
-`porth-cli`, then run `npx porth drizzle bundle` to refresh generated files.
-Preserve SQL history, signing credentials, package ID and versions.
+Use one runtime name throughout the app. If the app already imports
+`porth-core`, upgrade it to 0.1.1 or later and keep those imports. Skip the
+alias and use `porth-core/drizzle` in place of `porth/drizzle` in the examples.
+Remove any separate `porth-cli` dependency and run `npx porth drizzle bundle`
+to refresh generated files. Preserve SQL history, signing credentials,
+package ID and versions.
 
 ### Local benchmark only
 
@@ -49,8 +52,8 @@ Keep --pure last so yalc copies both packages without modifying node_modules.
 Use local binaries throughout the benchmark.
 
 ```sh
-yalc add porth porth-cli --pure
-npm install --install-links ./.yalc/porth ./.yalc/porth-cli drizzle-orm@0.45.2
+yalc add porth-core porth-cli --pure
+npm install --install-links porth@file:./.yalc/porth-core ./.yalc/porth-cli drizzle-orm@0.45.2
 npm install --install-links -D vite@6 typescript@5 drizzle-kit@0.31
 test -x node_modules/.bin/porth
 ./node_modules/.bin/porth --version

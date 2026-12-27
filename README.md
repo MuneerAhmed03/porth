@@ -5,7 +5,7 @@ Turn a Vite web app into a sideloadable Android app, with durable local data.
 From a Vite project with Docker running, install the runtime and CLI together.
 
 ```bash
-npm install porth
+npm install porth@npm:porth-core
 npx porth build
 ```
 
@@ -21,7 +21,7 @@ Android uses native SQLite offline. In a browser, the first database operation l
 
 | Package | Purpose |
 | --- | --- |
-| [`porth`](https://www.npmjs.com/package/porth) | Local storage and SQLite for browser and Android, including optional Drizzle support |
+| [`porth-core`](https://www.npmjs.com/package/porth-core) (aliased as `porth`) | Local storage and SQLite for browser and Android, including optional Drizzle support |
 | [`porth-cli`](https://www.npmjs.com/package/porth-cli) | Included CLI for `porth build`, `porth dev`, `porth dev-build`, and `porth drizzle bundle` |
 | [`porth-shell`](https://github.com/MuneerAhmed03/porth-shell) | Android WebView shell, JavaScript bridge, and Docker APK builder |
 
@@ -37,12 +37,15 @@ generate migrations with `npx drizzle-kit generate`, then run
 `npx porth drizzle bundle`. Import `createPorthDrizzle` from `porth/drizzle`.
 The [Vite skill](skills/porth-storage-layer-vite/SKILL.md) includes a complete example.
 
-## Migrating from porth-core
+## Existing projects
 
-Install `porth`, remove the old direct `porth-core` and `porth-cli`
-dependencies, and replace `porth-core` and `porth-core/drizzle` in imports
-with `porth` and `porth/drizzle`. Regenerate the migration bundle once.
-Keep the original SQL, journal, Android package name and signing credentials.
+The alias installs `porth-core` as `porth`. Version 0.1.1 and later include
+the CLI. Existing users can run `npm install porth-core@latest` and keep
+their imports. To adopt the alias, install it as above, replace imports
+with `porth` and `porth/drizzle` and uninstall the direct `porth-core`
+dependency. Use one runtime name per project. Remove any separate CLI
+dependency and regenerate the migration bundle once. Keep the original
+SQL, journal, Android package ID and signing credentials.
 
 ## Repository layout
 
@@ -57,7 +60,7 @@ git submodule update --init --recursive
 ```text
 porth/
   porth-cli/    # CLI package
-  porth-core/   # publishes porth (submodule)
+  porth-core/   # publishes porth-core (submodule)
   porth-shell/  # Android shell and builder (submodule)
   skills/       # Vite-to-APK workflow with Drizzle
 ```

@@ -2,10 +2,10 @@
 
 Build and run Vite apps as sideloadable Android APKs.
 
-The `porth` package includes this CLI. Start Docker and run these commands from a Vite project.
+`porth-core` includes this CLI from 0.1.1 onward. The npm alias below makes it available as `porth`. Start Docker and run these commands from a Vite project.
 
 ```bash
-npm install porth
+npm install porth@npm:porth-core
 npx porth build
 ```
 
