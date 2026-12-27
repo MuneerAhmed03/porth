@@ -2,10 +2,10 @@
 
 Build and run Vite apps as sideloadable Android APKs.
 
-`porth-core` includes this CLI from 0.1.1 onward. The npm alias below makes it available as `porth`. Start Docker and run these commands from a Vite project.
+`porth-core` includes this CLI from 0.1.1 onward. Start Docker and run these commands from a Vite project.
 
 ```bash
-npm install porth@npm:porth-core
+npm install porth-core
 npx porth build
 ```
 
@@ -139,7 +139,7 @@ Add optional settings to .porth/config.json alongside packageName and versionCod
 
 Paths start at the app root. Use a square PNG icon and PNG splash art up to
 4096 pixels per side. Orientation accepts auto, portrait or landscape. Ask for
-declared runtime permissions with Permissions.request from `porth`. This
+declared runtime permissions with Permissions.request from `porth-core`. This
 does not automatically grant web APIs camera or microphone access.
 
 Both `kitchen://history?year=2026` and `https://kitchen.example.org/history?year=2026`

@@ -24,23 +24,22 @@ moduleResolution Bundler, skipLibCheck, types ["vite/client"] and DOM libs.
 
 ### Standard setup
 
-Install `porth-core` as `porth` using the npm alias below.
+Install `porth-core` in the app directory.
 It includes the project-local CLI, storage, SQLite and
 the optional Drizzle adapter. Add the Drizzle packages for relational data.
 Respect existing compatible versions and the project's lockfile.
 
 ```sh
-npm install porth@npm:porth-core drizzle-orm@0.45.2
+npm install porth-core drizzle-orm@0.45.2
 npm install -D drizzle-kit@0.31
 # For a new project without Vite and TypeScript
 npm install -D vite@6 typescript@5
 npx porth --version
 ```
 
-Use one runtime name throughout the app. If the app already imports
-`porth-core`, upgrade it to 0.1.1 or later and keep those imports. Skip the
-alias and use `porth-core/drizzle` in place of `porth/drizzle` in the examples.
-Remove any separate `porth-cli` dependency and run `npx porth drizzle bundle`
+For existing projects, use `porth-core` 0.1.1 or later. Import the runtime
+from `porth-core` and the adapter from `porth-core/drizzle`. Remove redundant
+runtime and CLI dependencies. For Drizzle, run `npx porth drizzle bundle`
 to refresh generated files. Preserve SQL history, signing credentials,
 package ID and versions.
 
@@ -53,7 +52,7 @@ Use local binaries throughout the benchmark.
 
 ```sh
 yalc add porth-core porth-cli --pure
-npm install --install-links porth@file:./.yalc/porth-core ./.yalc/porth-cli drizzle-orm@0.45.2
+npm install --install-links ./.yalc/porth-core ./.yalc/porth-cli drizzle-orm@0.45.2
 npm install --install-links -D vite@6 typescript@5 drizzle-kit@0.31
 test -x node_modules/.bin/porth
 ./node_modules/.bin/porth --version
@@ -106,7 +105,7 @@ doesn't generate SQL. A skipped bundle on a new Drizzle app is a failure.
 
 ```ts
 // src/data/db/client.ts
-import { createPorthDrizzle } from 'porth/drizzle'
+import { createPorthDrizzle } from 'porth-core/drizzle'
 import migrations from './migrations.generated'
 import * as schema from './schema'
 export const db = createPorthDrizzle({ schema, migrations })
@@ -129,7 +128,7 @@ a driver's insert ID. Use db.batch for related writes known up front.
 Use a transaction callback with its tx handle for dependent steps. An
 accepted native batch can finish when the page closes. An unfinished
 interactive transaction can roll back. On an unknown write outcome, reload
-state before any retry. For optional preferences import `{ Storage }` from `porth`. Use
+state before any retry. For optional preferences import `{ Storage }` from `porth-core`. Use
 `await Storage.set(key, value)` and `await Storage.get<T>(key)` with namespaced
 keys. Missing keys return null.
 
