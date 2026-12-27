@@ -19,7 +19,7 @@ import {
 interface CliOptions {
   verbose?: boolean;
   builderImage?: string;
-  noPull?: boolean;
+  cache?: boolean;
   pull?: boolean;
   webviewDebug?: boolean;
 }
@@ -75,9 +75,8 @@ export async function devBuildCommand(options: CliOptions): Promise<void> {
       spinner.succeed('Builder image ready');
     }
 
-    spinner = ora('Building dev APK in container...').start();
-    await runBuilderContainer(builderImage, io);
-    spinner.succeed('Container build complete');
+    spinner = null;
+    await runBuilderContainer(builderImage, io, options.cache);
 
     const builtApkPath = path.join(io.outputDir, 'app.apk');
     if (!(await fs.pathExists(builtApkPath))) {
