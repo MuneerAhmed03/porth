@@ -35,6 +35,43 @@ porth doctor       # diagnose your environment when a build fails
 porth build --builder-image ghcr.io/YOUR_ACCOUNT/porth-builder:0.2.0
 ```
 
+### Gradle progress and disk use
+
+`porth build` and `porth dev-build` stream Gradle tasks directly to the terminal.
+A `FROM-CACHE` task reused a previous result. Long tasks may take a few
+minutes under emulation. The CLI prints elapsed time once a minute.
+
+Docker creates one shared volume, `porth-build-cache-v1`, on the first cached
+build. It holds Gradle task outputs. The preinstalled wrapper and dependencies
+stay in the image. Gradle may cache compiled app resources, so use a trusted
+Docker daemon and builder image. Signing credentials are supplied separately
+after Gradle exits.
+
+Pass `--no-cache` to skip reading and writing the volume without deleting it.
+Gradle periodically cleans up entries unused for seven days. Disk usage can still grow during that period. To check volume sizes or reclaim the cache after all
+builds have stopped, run the following commands as needed.
+
+```bash
+docker system df -v                     # inspect Docker storage
+docker volume rm porth-build-cache-v1   # delete the shared task cache
+```
+
+#### Example benchmark
+
+Two consecutive `porth build --builder-image porth-builder:0.2.0 --no-pull`
+runs used the same Use First Vite sources, signing key and version code on
+Apple Silicon with a fresh linux/amd64 container each time. The image was
+already present. The first run started with an empty task cache.
+
+| Run | End to end | Gradle | Tasks restored | Volume after build |
+| --- | ---: | ---: | ---: | ---: |
+| Cold | 14m 54s | 14m 23s | 0 of 48 | 9.04 MiB |
+| Warm | 5m 21s | 4m 52s | 23 of 48 | 9.04 MiB |
+
+Both APKs passed signature verification and had the same SHA-256 hash.
+This is a single repeat-build measurement. Normal version increments and
+source changes can invalidate cache entries.
+
 ### Platform note (Apple Silicon)
 
 `porth` always builds in a `linux/amd64` container (Google's `aapt2` ships x86_64-only).

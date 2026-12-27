@@ -19,7 +19,7 @@ import { getVersionInfo } from '../utils/versioning.js';
 interface CliOptions {
   verbose?: boolean;
   builderImage?: string;
-  noPull?: boolean;
+  cache?: boolean;
   pull?: boolean;
   webviewDebug?: boolean;
 }
@@ -52,6 +52,7 @@ export interface BuilderIO {
   signing: Signing;
 }
 
+const TASK_CACHE_VOLUME = 'porth-build-cache-v1';
 const CONTAINER_BUILD_DIR = path.join('.porth', 'container-build');
 
 export async function buildCommand(options: CliOptions): Promise<void> {
@@ -107,9 +108,8 @@ export async function buildCommand(options: CliOptions): Promise<void> {
       spinner.succeed('Builder image ready');
     }
 
-    spinner = ora('Building APK in container...').start();
-    await runBuilderContainer(builderImage, io);
-    spinner.succeed('Container build complete');
+    spinner = null;
+    await runBuilderContainer(builderImage, io, options.cache);
 
     const builtApkPath = path.join(io.outputDir, 'app.apk');
     if (!(await fs.pathExists(builtApkPath))) {
@@ -179,13 +179,19 @@ export async function pullBuilderImage(image: string): Promise<void> {
   }
 }
 
-export async function runBuilderContainer(image: string, io: BuilderIO): Promise<void> {
+export async function runBuilderContainer(image: string, io: BuilderIO, cache = true): Promise<void> {
   const dockerArgs = [
     'run',
     '--rm',
     '--interactive',
     '--platform',
     'linux/amd64',
+    // /work is owned by the unprivileged builder in existing images. The two
+    // nested bind mounts keep staged inputs and signed outputs off the volume.
+    ...(cache ? [
+      '--volume', `${TASK_CACHE_VOLUME}:/work`,
+      '--env', 'PORTH_BUILD_CACHE_DIR=/work/gradle-build-cache',
+    ] : []),
     '--volume',
     `${io.inputDir}:${BUILDER_INPUT_CONTAINER_DIR}:ro`,
     '--volume',
@@ -196,18 +202,23 @@ export async function runBuilderContainer(image: string, io: BuilderIO): Promise
   dockerArgs.push('--volume', template + ':/opt/porth/porth-shell:ro', image,
     'bash', '/opt/porth/porth-shell/builder/build-apk.sh');
 
+  console.log(`Building APK in Docker (Gradle task cache: ${cache ? TASK_CACHE_VOLUME : 'disabled'})`);
+  // Gradle configuration and individual DEX tasks can be silent for minutes.
+  const started = Date.now();
+  const progress = setInterval(() => {
+    const minutes = Math.floor((Date.now() - started) / 60_000);
+    console.log(`Docker build still running (${minutes} min elapsed)`);
+  }, 60_000);
   try {
-    await execa('docker', dockerArgs, { input: JSON.stringify(io.signing) + '\n' });
-  } catch (error) {
-    if (isExecaError(error)) {
-      if (error.stdout) {
-        console.error(error.stdout);
-      }
-      if (error.stderr) {
-        console.error(error.stderr);
-      }
-    }
+    await execa('docker', dockerArgs, {
+      input: JSON.stringify(io.signing) + '\n',
+      stdout: 'inherit',
+      stderr: 'inherit',
+    });
+  } catch {
     throw new Error('Container APK build failed. See logs above.');
+  } finally {
+    clearInterval(progress);
   }
 }
 

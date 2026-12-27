@@ -24,6 +24,7 @@ program
   .description('Build a production APK')
   .option('--verbose', 'Show full error stack traces')
   .option('--builder-image <image>', 'Builder container image to use')
+  .option('--no-cache', 'Skip the Docker Gradle task cache for this build')
   .option('--no-pull', 'Skip docker pull and use the local builder image cache')
   .option('--webview-debug', 'Enable WebView remote debugging in the built APK')
   .action(buildCommand);
@@ -38,6 +39,7 @@ program
   .description('Build a dev APK that loads from your local dev server')
   .option('--verbose', 'Show full error stack traces')
   .option('--builder-image <image>', 'Builder container image to use')
+  .option('--no-cache', 'Skip the Docker Gradle task cache for this build')
   .option('--no-pull', 'Skip docker pull and use the local builder image cache')
   .option('--no-webview-debug', 'Disable WebView remote debugging in the dev APK')
   .action(devBuildCommand);
