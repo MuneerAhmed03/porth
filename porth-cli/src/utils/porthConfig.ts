@@ -6,6 +6,7 @@ export interface PorthConfig {
   packageName: string;
   versionCode: number;
   keystorePath: string;
+  keystoreAlias?: string;
 }
 
 interface ProjectPackageJson {
@@ -25,6 +26,7 @@ export async function loadOrCreateConfig(cwd: string): Promise<PorthConfig> {
   if (await fs.pathExists(configPath)) {
     const config = (await fs.readJSON(configPath)) as PorthConfig;
     validatePackageName(config.packageName);
+    await ensureKeystoreInGitignore(cwd);
     return config;
   }
 
