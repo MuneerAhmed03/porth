@@ -11,6 +11,10 @@ npx porth build
 
 For CLI-only automation, `npx porth-cli --help` remains available.
 
+The `porth-core` wrapper (0.1.2+) also provides `npx porth skill install`
+and `npx porth skill print`. These require Core. The standalone CLI
+does not ship the skill.
+
 ## Commands
 
 ```bash

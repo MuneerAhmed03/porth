@@ -11,6 +11,17 @@ npx porth build
 
 The signed APK is written to `dist/app.apk`. Back up your signing key and password separately before shipping updates. The CLI uses the [public builder image](https://github.com/users/MuneerAhmed03/packages/container/package/porth-builder).
 
+## Build with a coding agent
+
+With `porth-core` 0.1.2 or later, paste this into your agent from a Vite project.
+
+> Run `npm install porth-core && npx porth skill install` in this project, read the SKILL.md path it prints, and use Porth to build my Android APK.
+
+The installer detects Claude Code and Codex. To target one, use
+`npx porth skill install --agent claude` or `--agent codex`. Add `--global`
+to install for your user account. To read the instructions without writing files,
+run `npx porth skill print`.
+
 ## Android first
 
 Porth's primary job is to turn an ordinary Vite project into a signed, runnable APK with as little setup as possible. Keep the default Vite layout working, make native configuration optional, and test the installed app. Browser development is a convenience. Keep browser-specific dependencies and workarounds out of the Android build and avoid adding setup steps just to achieve browser parity.
@@ -35,7 +46,7 @@ Prefer Drizzle for relational app data. Add `drizzle-orm@0.45` and
 `drizzle-kit@0.31` (development only for the kit). Configure SQLite and
 generate migrations with `npx drizzle-kit generate`, then run
 `npx porth drizzle bundle`. Import `createPorthDrizzle` from `porth-core/drizzle`.
-The [Vite skill](skills/porth-storage-layer-vite/SKILL.md) includes a complete example.
+The [Vite skill](https://github.com/MuneerAhmed03/porth-core/blob/master/skills/porth/SKILL.md) includes a complete example.
 
 ## Existing projects
 
@@ -63,7 +74,7 @@ porth/
   porth-cli/    # CLI package
   porth-core/   # publishes porth-core (submodule)
   porth-shell/  # Android shell and builder (submodule)
-  skills/       # Vite-to-APK workflow with Drizzle
+  porth-core/skills/porth/  # Vite-to-APK workflow with Drizzle
 ```
 
 ## What it does
