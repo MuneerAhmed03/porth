@@ -13,9 +13,13 @@ The signed APK is written to `dist/app.apk`. Back up your signing key and passwo
 
 ## Build with a coding agent
 
-With `porth-core` 0.1.2 or later, paste this into your agent from a Vite project.
+Give your agent [SKILL.md](https://raw.githubusercontent.com/MuneerAhmed03/porth-core/master/skills/porth/SKILL.md) directly and describe the app you want.
+It can check your setup before Node.js is installed. Ask it to follow the
+document and build your APK.
 
-> Run `npm install porth-core && npx porth skill install` in this project, read the SKILL.md path it prints, and use Porth to build my Android APK.
+Alternatively, paste this prompt into your agent from the project folder.
+
+> Turn this project into an Android app using Porth. Check Node.js 22.12+, npm, npx and Docker on my system first. Ask before installing or upgrading system tools or starting Docker. Make only approved changes and recheck. Then run npm install porth-core && npx porth skill install, read the installed skill and build my APK.
 
 The installer detects Claude Code and Codex. To target one, use
 `npx porth skill install --agent claude` or `--agent codex`. Add `--global`
