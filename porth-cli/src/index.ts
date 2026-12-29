@@ -12,7 +12,7 @@ const program = new Command();
 program
   .name('porth')
   .description('Turn your web app into an Android app')
-  .version('0.1.2');
+  .version('0.1.3');
 
 program
   .command('version [part]')
