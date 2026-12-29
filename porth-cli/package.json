@@ -1,6 +1,7 @@
 {
   "name": "porth-cli",
   "version": "0.1.2",
+  "license": "MIT",
   "description": "Build and run Vite apps as sideloadable Android APKs",
   "type": "module",
   "main": "./dist/index.js",

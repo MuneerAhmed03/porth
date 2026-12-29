@@ -95,3 +95,9 @@ links open in the system browser.
 
 - Browser SQLite needs access to cdn.jsdelivr.net on first use. If loading fails, restore connectivity and retry.
 - The API is pre-1.0 and may change.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE). Include the copyright and permission notice when redistributing copies or substantial portions of the software.
+
+Third-party components retain their own licenses. The MIT license does not grant trademark rights to the Porth name or logo.
