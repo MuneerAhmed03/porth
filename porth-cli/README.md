@@ -157,3 +157,9 @@ Run `porth version` to inspect the current app version. Append major, minor
 or patch to update a numeric x.y.z in package.json and package-lock.json.
 The next Android version code still increments only after a successful
 production build.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE). Include the copyright and permission notice when redistributing copies or substantial portions of the software.
+
+Third-party components retain their own licenses. The MIT license does not grant trademark rights to the Porth name or logo.
